@@ -63,23 +63,23 @@
     }
 
     .grid {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
     }
 
     .sound-card {
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      transition: transform 0.12s ease, border-color 0.2s ease;
+      gap: 6px;
+      min-width: 0;
     }
 
     .sound-card.is-playing {
@@ -92,16 +92,17 @@
       background: var(--card-hover);
       color: var(--text);
       border: none;
-      border-radius: 10px;
-      padding: 14px 8px;
+      border-radius: 8px;
+      padding: 10px 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      font-size: 0.88rem;
+      gap: 4px;
+      font-size: 0.8rem;
       font-weight: 600;
       text-align: center;
+      line-height: 1.2;
       word-break: break-word;
       -webkit-tap-highlight-color: transparent;
     }
@@ -116,21 +117,20 @@
     }
 
     .icon {
-      font-size: 1.45rem;
-      line-height: 1;
+      font-size: 1.15rem;
+      line-height: 1.1;
     }
-
     .share-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 6px 6px;
+      border-radius: 7px;
       background: rgba(37, 211, 102, 0.14);
       color: var(--wa);
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 600;
       border: 1px solid rgba(37, 211, 102, 0.3);
       cursor: pointer;
@@ -140,7 +140,36 @@
       background: var(--wa);
       color: #052e16;
     }
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 10px 40px;
+      }
 
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+
+      .sound-card {
+        padding: 6px;
+        border-radius: 10px;
+        gap: 5px;
+      }
+
+      .play-btn {
+        padding: 8px 4px;
+        font-size: 0.74rem;
+      }
+
+      .icon {
+        font-size: 1.05rem;
+      }
+
+      .share-btn {
+        padding: 5px 4px;
+        font-size: 0.68rem;
+      }
+    }
     .toast {
       position: fixed;
       bottom: 18px;
