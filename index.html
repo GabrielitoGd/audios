@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botonera de Audios</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --playing: #22c55e;
+      --wa: #25d366;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      max-width: 900px;
+      margin: 0 auto 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--playing);
+    }
+
+    .grid {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .sound-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .sound-card.is-playing {
+      border-color: var(--playing);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+    }
+
+    .play-btn {
+      width: 100%;
+      background: var(--card-hover);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 14px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      word-break: break-word;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+
+    .sound-card.is-playing .play-btn {
+      background: rgba(34, 197, 94, 0.2);
+      color: #bbf7d0;
+    }
+
+    .icon {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .share-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(37, 211, 102, 0.14);
+      color: var(--wa);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      cursor: pointer;
+    }
+
+    .share-btn:hover {
+      background: var(--wa);
+      color: #052e16;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔊 Botonera de Audios</h1>
+    <p>Toca para escuchar o usa el botón para enviar/descargar el archivo</p>
+    <input
+      type="search"
+      class="search-box"
+      id="searchInput"
+      placeholder="Buscar audio..."
+      autocomplete="off"
+    />
+  </header>
+
+  <main class="grid" id="soundGrid"></main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Agrega aquí todos los archivos de tu carpeta "audios/"
+    const AUDIOS = [
+      { archivo: "aaaaaaaaaaaaaaaaaaa.mp3", titulo: "Aaaaaaaaaa", icono: "📢" },
+      { archivo: "aihueeeeeee.ogg", titulo: "Aihueeeeeee", icono: "🔊" },
+      { archivo: "bollo_rico_bollo.mp3", titulo: "Bollo rico bollo", icono: "🎵" },
+      { archivo: "buen_dia_arriba_arriba.mp3", titulo: "Buen día arriba arriba", icono: "☀️" },
+      { archivo: "cardinal.mp4", titulo: "Cardinal", icono: "🎧" },
+      { archivo: "corazon_de_mama.mp4", titulo: "Corazón de mamá", icono: "❤️" },
+      { archivo: "dale_ya_sabemos.ogg", titulo: "Dale ya sabemos", icono: "🗣️" },
+      { archivo: "deja_de_molestar.aac", titulo: "Deja de molestar", icono: "😤" },
+      { archivo: "ejepicha.mp3", titulo: "Ejepicha", icono: "🎙️" },
+      { archivo: "ese_estupido_vendedor.ogg", titulo: "Ese estúpido vendedor", icono: "🛒" },
+      { archivo: "estoy_teniendo_problemas_de_salud.ogg", titulo: "Problemas de salud", icono: "🩺" },
+      { archivo: "ja_pita_joi.mp3", titulo: "Ja pita joi", icono: "😂" },
+      { archivo: "ko_Animal_koa.mp4", titulo: "Ko animal koa", icono: "🐾" },
+      { archivo: "no_tenes_que_ser_malo.mp4", titulo: "No tenés que ser malo", icono: "😅" },
+      { archivo: "no_voy_a_pagar.ogg", titulo: "No voy a pagar", icono: "💸" },
+      { archivo: "no_voy_a_pagar_mas.ogg", titulo: "No voy a pagar más", icono: "🚫" },
+      { archivo: "oimea_mandio_chyryry.mp3", titulo: "Oîmea mandio chyryry", icono: "🍽️" },
+      { archivo: "que_puerquesa_son_esta_empresa.mp4", titulo: "Qué puerquesa esta empresa", icono: "🏢" },
+      { archivo: "sali_del_grupo.mp4", titulo: "Salí del grupo", icono: "🚪" },
+      { archivo: "sonido_chiste_malo.mp3", titulo: "Chiste malo", icono: "🥁" },
+      { archivo: "sonido_gallina.mp3", titulo: "Gallina", icono: "🐔" },
+      { archivo: "sonido_musica_triste.mp3", titulo: "Música triste", icono: "🎻" },
+      { archivo: "sonido_pistola.mp3", titulo: "Pistola", icono: "💥" },
+      { archivo: "sonido_puerta.mp3", titulo: "Puerta", icono: "🚪" },
+      { archivo: "splendor.mp3", titulo: "Splendor", icono: "✨" },
+      { archivo: "titanic_flauta.mp3", titulo: "Titanic flauta", icono: "🎶" },
+      { archivo: "vamos_a_usar_tu_aguinaldo.ogg", titulo: "Vamos a usar tu aguinaldo", icono: "🎁" },
+      { archivo: "vas_a_llorar_pio_luego_nena.mp3", titulo: "Vas a llorar pío luego nena", icono: "🎭" },
+      { archivo: "y_toda_la_region.ogg", titulo: "Y toda la región", icono: "🌎" },
+      { archivo: "ya_empezamos_ya_otra_vez.mp3", titulo: "Ya empezamos ya otra vez", icono: "🔁" },
+      { archivo: "yo_voy_a_demandar.mp4", titulo: "Yo voy a demandar", icono: "⚖️" }
+    ];
+
+    const grid = document.getElementById("soundGrid");
+    const searchInput = document.getElementById("searchInput");
+    const toast = document.getElementById("toast");
+    const audioCache = new Map();
+    let currentCard = null;
+    let currentAudio = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function stopCurrent() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if (currentCard) {
+        currentCard.classList.remove("is-playing");
+        currentCard = null;
+      }
+    }
+
+    function getAudioUrl(filename) {
+      return `audios/${encodeURIComponent(filename)}`;
+    }
+
+    function getMimeType(filename) {
+      const lower = filename.toLowerCase();
+      if (lower.endsWith(".mp3")) return "audio/mpeg";
+      if (lower.endsWith(".ogg")) return "audio/ogg";
+      if (lower.endsWith(".mp4")) return "audio/mp4";
+      if (lower.endsWith(".aac")) return "audio/aac";
+      return "application/octet-stream";
+    }
+
+    function playSound(item, cardEl) {
+      stopCurrent();
+      cardEl.classList.add("is-playing");
+      currentCard = cardEl;
+
+      const url = getAudioUrl(item.archivo);
+      let audio = audioCache.get(item.archivo);
+      if (!audio) {
+        audio = new Audio(url);
+        audio.preload = "metadata";
+        audioCache.set(item.archivo, audio);
+      }
+
+      currentAudio = audio;
+      audio.currentTime = 0;
+
+      audio.onended = () => {
+        cardEl.classList.remove("is-playing");
+        if (currentCard === cardEl) currentCard = null;
+      };
+
+      audio.onerror = () => {
+        cardEl.classList.remove("is-playing");
+        showToast(`Error al cargar ${item.archivo}`);
+      };
+
+      audio.play().catch(() => {
+        cardEl.classList.remove("is-playing");
+        showToast("No se pudo reproducir el audio");
+      });
+    }
+
+    async function shareOrDownloadFile(item) {
+      const url = getAudioUrl(item.archivo);
+      const mime = getMimeType(item.archivo);
+
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("fetch failed");
+        const blob = await resp.blob();
+        const file = new File([blob], item.archivo, { type: blob.type || mime });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: item.titulo,
+            text: item.titulo,
+            files: [file]
+          });
+          return;
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = item.archivo;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        showToast(`Descargando ${item.archivo}`);
+      } catch (_) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = item.archivo;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Descargando archivo...");
+      }
+    }
+
+    function renderGrid(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      grid.innerHTML = "";
+
+      const filtered = AUDIOS.filter(
+        (item) =>
+          item.titulo.toLowerCase().includes(q) ||
+          item.archivo.toLowerCase().includes(q)
+      );
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "sound-card";
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "play-btn";
+        playBtn.innerHTML = `
+          <span class="icon">${item.icono || "🔊"}</span>
+          <span>${item.titulo}</span>
+        `;
+        playBtn.addEventListener("click", () => playSound(item, card));
+
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "share-btn";
+        shareBtn.innerHTML = `<span>📲</span><span>Enviar / Bajar</span>`;
+        shareBtn.addEventListener("click", () => shareOrDownloadFile(item));
+
+        card.appendChild(playBtn);
+        card.appendChild(shareBtn);
+        grid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => renderGrid(e.target.value));
+    renderGrid();
+  </script>
+</body>
+</html>
