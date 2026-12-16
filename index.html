@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Botonera de Audios</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #0f172a;
@@ -11,6 +13,7 @@
       --card-hover: #334155;
       --playing: #22c55e;
       --wa: #25d366;
+      --accent: #38bdf8;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -26,24 +29,50 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 48px;
+      padding: 18px 14px 48px;
     }
 
     header {
-      max-width: 900px;
-      margin: 0 auto 20px;
+      max-width: 960px;
+      margin: 0 auto 18px;
       text-align: center;
     }
 
-    header h1 {
-      font-size: 1.5rem;
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+    }
+
+    .install-btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .install-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     header p {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 14px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
     }
 
     .search-box {
@@ -54,7 +83,7 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: var(--card);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
@@ -120,6 +149,7 @@
       font-size: 1.15rem;
       line-height: 1.1;
     }
+
     .share-btn {
       display: flex;
       align-items: center;
@@ -140,9 +170,10 @@
       background: var(--wa);
       color: #052e16;
     }
+
     @media (max-width: 600px) {
       body {
-        padding: 14px 10px 40px;
+        padding: 14px 10px 44px;
       }
 
       .grid {
@@ -170,6 +201,7 @@
         font-size: 0.68rem;
       }
     }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -180,11 +212,13 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       opacity: 0;
       transition: all 0.25s ease;
       pointer-events: none;
       z-index: 50;
+      max-width: 92vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -196,8 +230,11 @@
 <body>
 
   <header>
-    <h1>🔊 Botonera de Audios</h1>
-    <p>Toca para escuchar o usa el botón para enviar/descargar el archivo</p>
+    <div class="top-bar">
+      <h1>🔊 Botonera de Audios</h1>
+      <button type="button" class="install-btn" id="installBtn">⬇️ Instalar</button>
+    </div>
+    <p>Toca para escuchar · Usa el botón verde para compartir o bajar</p>
     <input
       type="search"
       class="search-box"
@@ -213,24 +250,40 @@
   <script>
     // Agrega aquí todos los archivos de tu carpeta "audios/"
     const AUDIOS = [
+      { archivo: "a_vos_te_gusta_chupar_tu_bola.mp3", titulo: "Te gusta chupar", icono: "🗣️" },
       { archivo: "aaaaaaaaaaaaaaaaaaaa.mp3", titulo: "Aaaaaaaaaa", icono: "📢" },
       { archivo: "aihueeeeeee.ogg", titulo: "Aihueeeeeee", icono: "🔊" },
+      { archivo: "amoingueta_nde_revipe_garrote.mp4", titulo: "Amoingueta nde revipe", icono: "🔊" },
+      { archivo: "anichene_voi_upea_la_cierto.mp4", titulo: "Anichene", icono: "🗣️" },
+      { archivo: "anivena_jurulo.aac", titulo: "Anivena jurulo", icono: "🙊" },
       { archivo: "bollo_rico_bollo.mp3", titulo: "Bollo rico bollo", icono: "🎵" },
       { archivo: "buen_dia_arriba_arriba.mp3", titulo: "Buen día arriba arriba", icono: "☀️" },
       { archivo: "cardinal.mp4", titulo: "Cardinal", icono: "🎧" },
-      { archivo: "corazon_de_mama.mp3", titulo: "Corazón de mamá", icono: "❤️" },
+      { archivo: "che_gusta_nde_espiritu.mp3", titulo: "Che gusta nde espiritu", icono: "😎" },
+      { archivo: "corazon_de_mama.mp4", titulo: "Corazón de mamá", icono: "❤️" },
       { archivo: "dale_ya_sabemos.ogg", titulo: "Dale ya sabemos", icono: "🗣️" },
       { archivo: "deja_de_molestar.aac", titulo: "Deja de molestar", icono: "😤" },
       { archivo: "ejepicha.mp3", titulo: "Ejepicha", icono: "🎙️" },
       { archivo: "ese_estupido_vendedor.ogg", titulo: "Ese estúpido vendedor", icono: "🛒" },
       { archivo: "estoy_teniendo_problemas_de_salud.ogg", titulo: "Problemas de salud", icono: "🩺" },
+      { archivo: "felicidades_a_los_hdp_del_grupo.mp3", titulo: "Felicidades hdp", icono: "🥳" },
+      { archivo: "indigena_ndorekoi_derecho.aac", titulo: "Indigena ndo reokoi derecho", icono: "❌" },
+      { archivo: "irresponsabilidad.mp4", titulo: "Irresponsabilidad", icono: "😒" },
       { archivo: "ja_pita_joi.mp3", titulo: "Ja pita joi", icono: "😂" },
       { archivo: "ko_animal_koa.mp4", titulo: "Ko animal koa", icono: "🐾" },
+      { archivo: "ko_este_dia_peguapyta_hi_ari.ogg", titulo: "Peguapyta hi'ari", icono: "🪑" },
+      { archivo: "maave_ko_ndo_ñeesei_nde_ndive.ogg", titulo: "Maave ndo ñeesei", icono: "😶" },
+      { archivo: "mamaaaaaaaa.mp3", titulo: "Mamaaaaa", icono: "📣" },
+      { archivo: "mbaeiko_pvto_revikuasoro.mp3", titulo: "Mba'eiko puto revikuasoro", icono: "😣" },
+      { archivo: "ni_kuña_ndere_ui.mp4", titulo: "Ni kuña nde re'ui", icono: "👩🏻‍🦰" },
       { archivo: "no_tenes_que_ser_malo.mp4", titulo: "No tenés que ser malo", icono: "😅" },
       { archivo: "no_voy_a_pagar.ogg", titulo: "No voy a pagar", icono: "💸" },
       { archivo: "no_voy_a_pagar_mas.ogg", titulo: "No voy a pagar más", icono: "🚫" },
       { archivo: "oimea_mandio_chyryry.mp3", titulo: "Oîmea mandio chyryry", icono: "🍽️" },
+      { archivo: "ovalema_jurulo.mp4", titulo: "Ovalema jurulo", icono: "😒" },
+      { archivo: "que_pedazo_de_pvto.ogg", titulo: "Que pedazo de puto", icono: "🏳️‍🌈" },
       { archivo: "que_puerquesa_son_esta_empresa.mp4", titulo: "Qué puerquesa esta empresa", icono: "🏢" },
+      { archivo: "que_pvta_pee_plaga.ogg", titulo: "Que puta pee plaga", icono: "😠" },
       { archivo: "sali_del_grupo.mp4", titulo: "Salí del grupo", icono: "🚪" },
       { archivo: "sonido_chiste_malo.mp3", titulo: "Chiste malo", icono: "🥁" },
       { archivo: "sonido_gallina.mp3", titulo: "Gallina", icono: "🐔" },
@@ -238,10 +291,10 @@
       { archivo: "sonido_pistola.mp4", titulo: "Pistola", icono: "💥" },
       { archivo: "sonido_puerta.mp4", titulo: "Puerta", icono: "🚪" },
       { archivo: "splendor.mp3", titulo: "Splendor", icono: "✨" },
+      { archivo: "tekorei_de_reikuaai_mbae_rejapota.mp3", titulo: "Tekorei", icono: "🥱" },
       { archivo: "titanic_flauta.mp3", titulo: "Titanic flauta", icono: "🎶" },
       { archivo: "vamos_a_usar_tu_aguinaldo.ogg", titulo: "Vamos a usar tu aguinaldo", icono: "🎁" },
       { archivo: "vas_a_llorar_pio_luego_nena.mp3", titulo: "Vas a llorar pío luego nena", icono: "🎭" },
-      { archivo: "tekorei_de_reikuaai_mbae_rejapota.mp3", titulo: "Tekorei", icono: "🎭" },
       { archivo: "y_toda_la_region.ogg", titulo: "Y toda la región", icono: "🌎" },
       { archivo: "ya_empezamos_ya_otra_vez.mp3", titulo: "Ya empezamos ya otra vez", icono: "🔁" },
       { archivo: "yo_voy_a_demandar.mp4", titulo: "Yo voy a demandar", icono: "⚖️" }
@@ -249,16 +302,18 @@
 
     const grid = document.getElementById("soundGrid");
     const searchInput = document.getElementById("searchInput");
+    const installBtn = document.getElementById("installBtn");
     const toast = document.getElementById("toast");
     const audioCache = new Map();
     let currentCard = null;
     let currentAudio = null;
+    let deferredPrompt = null;
 
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2500);
     }
 
     function stopCurrent() {
@@ -318,6 +373,20 @@
       });
     }
 
+    function triggerDownload(blobOrUrl, filename) {
+      const isBlob = blobOrUrl instanceof Blob;
+      const href = isBlob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (isBlob) {
+        setTimeout(() => URL.revokeObjectURL(href), 1500);
+      }
+    }
+
     async function shareOrDownloadFile(item) {
       const url = getAudioUrl(item.archivo);
       const mime = getMimeType(item.archivo);
@@ -329,30 +398,24 @@
         const file = new File([blob], item.archivo, { type: blob.type || mime });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: item.titulo,
-            text: item.titulo,
-            files: [file]
-          });
-          return;
+          try {
+            await navigator.share({
+              title: item.titulo,
+              text: item.titulo,
+              files: [file]
+            });
+            return;
+          } catch (shareErr) {
+            // Si el usuario canceló el menú, no forzamos descarga
+            if (shareErr && shareErr.name === "AbortError") return;
+          }
         }
 
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = item.archivo;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-        showToast(`Descargando ${item.archivo}`);
+        // Respaldo cuando el navegador no permite compartir archivos directo
+        triggerDownload(blob, item.archivo);
+        showToast("Tu navegador solo permite descargar; adjúntalo desde WhatsApp");
       } catch (_) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = item.archivo;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        triggerDownload(url, item.archivo);
         showToast("Descargando archivo...");
       }
     }
@@ -389,6 +452,36 @@
         card.appendChild(playBtn);
         card.appendChild(shareBtn);
         grid.appendChild(card);
+      });
+    }
+
+    // Instalación PWA (Android / Chrome / Edge)
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.add("visible");
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.remove("visible");
+      if (outcome === "accepted") {
+        showToast("¡App instalada!");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBtn.classList.remove("visible");
+      deferredPrompt = null;
+    });
+
+    // Registro de Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
